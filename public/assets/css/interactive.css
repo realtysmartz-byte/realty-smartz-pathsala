@@ -21,8 +21,29 @@ img, video, canvas, svg {
   height: auto;
 }
 
-.container, .container-fluid, .row {
+.container-fluid {
   max-width: 100% !important;
+}
+
+/* Symmetric left/right page container aligned with .site-nav */
+.container {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1248px !important; /* 1200px inner content + 24px*2 padding = matches .site-nav */
+  }
+}
+
+@media (max-width: 576px) {
+  .container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
 }
 
 /* 2. Safe Area Inset & Mobile Header Handling (Supports iPhone Dynamic Island / Notch) */
