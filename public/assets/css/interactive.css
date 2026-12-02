@@ -27,34 +27,33 @@ img, video, canvas, svg {
 
 /* Symmetric left/right page container & navbar alignment across all screen sizes */
 .site-header {
-  padding-left: clamp(16px, 4vw, 48px) !important;
-  padding-right: clamp(16px, 4vw, 48px) !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
 }
 
 .site-nav {
-  max-width: 1200px !important;
+  max-width: 1136px !important;
   margin-left: auto !important;
   margin-right: auto !important;
 }
 
 .container {
   width: 100% !important;
-  max-width: min(1200px, calc(100% - clamp(32px, 8vw, 96px))) !important;
+  max-width: 1200px !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding-left: 16px !important;
-  padding-right: 16px !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
 }
 
-@media (max-width: 576px) {
+@media (max-width: 768px) {
   .site-header {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
   }
   .container {
-    max-width: calc(100% - 24px) !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
   }
 }
 

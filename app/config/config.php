@@ -270,7 +270,9 @@ function asset(string $path): string {
         return url('assets/' . ltrim($manifest['js/main.js'], '/'));
     }
 
-    return url('/' . $cleanPath);
+    $fullFile = PUBLIC_PATH . '/' . $cleanPath;
+    $ver = file_exists($fullFile) ? ('?v=' . filemtime($fullFile)) : '';
+    return url('/' . $cleanPath) . $ver;
 }
 
 /**
