@@ -1136,21 +1136,25 @@ function formatFileSize(?int $bytes): string {
                     <div class="detail-value">
                         <div class="social-icons-row" id="profileSocialIconsRow">
                             <?php if (!empty($social['linkedin'])): ?>
+                                <a href="<?= e($social['linkedin']) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="LinkedIn profile" title="LinkedIn">
                                 <a href="<?= e(normalize_social_url('linkedin', $social['linkedin'])) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="LinkedIn profile" title="LinkedIn">
                                     <svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg>
                                 </a>
                             <?php endif; ?>
                             <?php if (!empty($social['instagram'])): ?>
+                                <a href="<?= e($social['instagram']) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="Instagram profile" title="Instagram">
                                 <a href="<?= e(normalize_social_url('instagram', $social['instagram'])) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="Instagram profile" title="Instagram">
                                     <svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg>
                                 </a>
                             <?php endif; ?>
                             <?php if (!empty($social['twitter'])): ?>
+                                <a href="<?= e($social['twitter']) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="Twitter profile" title="Twitter / X">
                                 <a href="<?= e(normalize_social_url('twitter', $social['twitter'])) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="Twitter profile" title="Twitter / X">
                                     <svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg>
                                 </a>
                             <?php endif; ?>
                             <?php if (!empty($social['facebook'])): ?>
+                                <a href="<?= e($social['facebook']) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="Facebook profile" title="Facebook">
                                 <a href="<?= e(normalize_social_url('facebook', $social['facebook'])) ?>" target="_blank" rel="noopener" class="social-link-icon" aria-label="Facebook profile" title="Facebook">
                                     <svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg>
                                 </a>
@@ -2031,15 +2035,19 @@ function handleSaveProfileDetails(e) {
                     return 'https://' + h;
                 };
                 if (res.candidate.linkedin) {
+                    socHtml += '<a href="' + escapeAttr(res.candidate.linkedin) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="LinkedIn profile" title="LinkedIn"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                     socHtml += '<a href="' + escapeAttr(normSoc('linkedin', res.candidate.linkedin)) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="LinkedIn profile" title="LinkedIn"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                 }
                 if (res.candidate.instagram) {
+                    socHtml += '<a href="' + escapeAttr(res.candidate.instagram) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="Instagram profile" title="Instagram"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                     socHtml += '<a href="' + escapeAttr(normSoc('instagram', res.candidate.instagram)) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="Instagram profile" title="Instagram"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                 }
                 if (res.candidate.twitter) {
+                    socHtml += '<a href="' + escapeAttr(res.candidate.twitter) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="Twitter profile" title="Twitter / X"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                     socHtml += '<a href="' + escapeAttr(normSoc('twitter', res.candidate.twitter)) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="Twitter profile" title="Twitter / X"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                 }
                 if (res.candidate.facebook) {
+                    socHtml += '<a href="' + escapeAttr(res.candidate.facebook) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="Facebook profile" title="Facebook"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                     socHtml += '<a href="' + escapeAttr(normSoc('facebook', res.candidate.facebook)) + '" target="_blank" rel="noopener" class="social-link-icon" aria-label="Facebook profile" title="Facebook"><svg width="16" height="16" aria-hidden="true"><use href="#icon-link"></use></svg></a> ';
                 }
                 if (!socHtml) socHtml = '<span style="color: var(--muted);">-</span>';

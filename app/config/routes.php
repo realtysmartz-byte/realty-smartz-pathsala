@@ -56,6 +56,8 @@ class Router {
                 continue;
             }
 
+            // Convert route path to regex with parameters: e.g. /projects/{slug} -> /projects/(?P<slug>[^/]+)
+            $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $route['path']);
             // Convert route path to regex with parameters: {id} is strictly numeric, others match [^/]+
             $pattern = preg_replace('/\{id\}/', '(?P<id>[0-9]+)', $route['path']);
             $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $pattern);
