@@ -409,3 +409,31 @@ function time_ago($datetime): string {
     if ($diff < 2592000) return floor($diff / 86400) . ' days ago';
     return date('d M Y', $time);
 }
+
+/**
+ * Normalize a social profile URL or @handle into a valid external https:// URL
+ */
+function normalize_social_url(string $platform, string $value): string {
+    $val = trim($value);
+    if ($val === '') {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $val)) {
+        return $val;
+    }
+    if (str_starts_with($val, '//')) {
+        return 'https:' . $val;
+    }
+    if (preg_match('#^[a-z0-9.-]+\.[a-z]{2,}(/|$)#i', $val)) {
+        return 'https://' . ltrim($val, '/');
+    }
+    $handle = ltrim($val, '@/');
+    return match (strtolower($platform)) {
+        'instagram' => 'https://www.instagram.com/' . $handle,
+        'linkedin'  => 'https://www.linkedin.com/in/' . $handle,
+        'twitter'   => 'https://x.com/' . $handle,
+        'facebook'  => 'https://www.facebook.com/' . $handle,
+        'youtube'   => 'https://www.youtube.com/@' . $handle,
+        default     => 'https://' . $handle,
+    };
+}
