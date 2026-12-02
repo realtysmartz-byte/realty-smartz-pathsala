@@ -28,9 +28,12 @@ class Blog {
             }
 
             if (!empty($search)) {
-                $sql .= " AND (p.title LIKE :search OR p.excerpt LIKE :search OR p.content LIKE :search)";
-                $countSql .= " AND (p.title LIKE :search OR p.excerpt LIKE :search OR p.content LIKE :search)";
-                $params[':search'] = '%' . trim($search) . '%';
+                $sql .= " AND (p.title LIKE :search1 OR p.excerpt LIKE :search2 OR p.content LIKE :search3)";
+                $countSql .= " AND (p.title LIKE :search1 OR p.excerpt LIKE :search2 OR p.content LIKE :search3)";
+                $likeVal = '%' . trim($search) . '%';
+                $params[':search1'] = $likeVal;
+                $params[':search2'] = $likeVal;
+                $params[':search3'] = $likeVal;
             }
 
             $sql .= " ORDER BY p.published_at DESC LIMIT :limit OFFSET :offset";

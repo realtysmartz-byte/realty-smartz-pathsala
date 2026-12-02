@@ -107,8 +107,14 @@ class AdminController {
         }
 
         if (!empty($search)) {
-            $where[] = "(u.full_name LIKE :search OR u.father_name LIKE :search OR p.father_name LIKE :search OR u.email LIKE :search OR u.mobile LIKE :search OR u.whatsapp LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $where[] = "(u.full_name LIKE :search1 OR u.father_name LIKE :search2 OR p.father_name LIKE :search3 OR u.email LIKE :search4 OR u.mobile LIKE :search5 OR u.whatsapp LIKE :search6)";
+            $likeVal = '%' . $search . '%';
+            $params[':search1'] = $likeVal;
+            $params[':search2'] = $likeVal;
+            $params[':search3'] = $likeVal;
+            $params[':search4'] = $likeVal;
+            $params[':search5'] = $likeVal;
+            $params[':search6'] = $likeVal;
         }
 
         if (!empty($dateRange)) {
@@ -216,8 +222,12 @@ class AdminController {
         $params = [];
 
         if (!empty($search)) {
-            $where[] = "(u.full_name LIKE :search OR u.email LIKE :search OR u.mobile LIKE :search OR d.original_name LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $where[] = "(u.full_name LIKE :search1 OR u.email LIKE :search2 OR u.mobile LIKE :search3 OR d.original_name LIKE :search4)";
+            $likeVal = '%' . $search . '%';
+            $params[':search1'] = $likeVal;
+            $params[':search2'] = $likeVal;
+            $params[':search3'] = $likeVal;
+            $params[':search4'] = $likeVal;
         }
 
         if (!empty($type)) {
@@ -448,8 +458,11 @@ class AdminController {
         $params = [];
 
         if (!empty($search)) {
-            $where[] = "(u.full_name LIKE :search OR u.email LIKE :search OR u.mobile LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $where[] = "(u.full_name LIKE :search1 OR u.email LIKE :search2 OR u.mobile LIKE :search3)";
+            $likeVal = '%' . $search . '%';
+            $params[':search1'] = $likeVal;
+            $params[':search2'] = $likeVal;
+            $params[':search3'] = $likeVal;
         }
         if (!empty($type)) {
             $where[] = "d.document_type = :type";
@@ -1596,8 +1609,11 @@ class AdminController {
         $params = [];
 
         if (!empty($search)) {
-            $where[] = "(u.full_name LIKE :search OR u.email LIKE :search OR u.mobile LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $where[] = "(u.full_name LIKE :search1 OR u.email LIKE :search2 OR u.mobile LIKE :search3)";
+            $likeVal = '%' . $search . '%';
+            $params[':search1'] = $likeVal;
+            $params[':search2'] = $likeVal;
+            $params[':search3'] = $likeVal;
         }
 
         if (!empty($dateRange)) {

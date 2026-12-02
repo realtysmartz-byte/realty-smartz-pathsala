@@ -163,8 +163,12 @@ class InterviewApplication {
 
         // Search filter
         if (!empty($filters['search'])) {
-            $where[] = "(ia.full_name LIKE :search OR ia.mobile LIKE :search OR ia.email LIKE :search OR ia.post_applied LIKE :search)";
-            $params[':search'] = '%' . trim($filters['search']) . '%';
+            $where[] = "(ia.full_name LIKE :search1 OR ia.mobile LIKE :search2 OR ia.email LIKE :search3 OR ia.post_applied LIKE :search4)";
+            $likeVal = '%' . trim($filters['search']) . '%';
+            $params[':search1'] = $likeVal;
+            $params[':search2'] = $likeVal;
+            $params[':search3'] = $likeVal;
+            $params[':search4'] = $likeVal;
         }
 
         // HR Name filter

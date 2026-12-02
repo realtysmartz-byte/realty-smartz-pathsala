@@ -142,14 +142,14 @@ class AuthController {
             // If already verified or was active, proceed straight to onboarding
             if (!empty($user['email_verified']) || !empty($user['email_verified_at'])) {
                 flash('success', "Welcome back, {$fullName}! Your account is active and details updated.");
-                redirect('/candidate/onboarding');
+                redirect('/dashboard/onboarding');
                 return;
             }
 
             // Otherwise send OTP verification
             $ver = User::createVerification($userId);
-            Mailer::sendVerificationOtp($email, $fullName, $ver['otp'], $ver['token']);
-            \App\Helpers\SmsHelper::sendOtp($cleanMobile, $ver['otp'], 'verification');
+            try { Mailer::sendVerificationOtp($email, $fullName, $ver['otp'], $ver['token']); } catch (\Throwable $e) { error_log("Verification mail error: " . $e->getMessage()); }
+            try { \App\Helpers\SmsHelper::sendOtp($cleanMobile, $ver['otp'], 'verification'); } catch (\Throwable $e) {}
             $_SESSION['verify_cooldown_until'] = time() + 60;
             flash('success', 'Registration details updated! We have sent a 6-digit OTP code to your email.');
             redirect('/verify-email');
@@ -212,13 +212,13 @@ class AuthController {
 
             if (!empty($user['email_verified']) || !empty($user['email_verified_at'])) {
                 flash('success', "Welcome back, {$fullName}! Your account is active and details updated.");
-                redirect('/candidate/onboarding');
+                redirect('/dashboard/onboarding');
                 return;
             }
 
             $ver = User::createVerification($userId);
-            Mailer::sendVerificationOtp($email, $fullName, $ver['otp'], $ver['token']);
-            \App\Helpers\SmsHelper::sendOtp($cleanMobile, $ver['otp'], 'verification');
+            try { Mailer::sendVerificationOtp($email, $fullName, $ver['otp'], $ver['token']); } catch (\Throwable $e) { error_log("Verification mail error: " . $e->getMessage()); }
+            try { \App\Helpers\SmsHelper::sendOtp($cleanMobile, $ver['otp'], 'verification'); } catch (\Throwable $e) {}
             $_SESSION['verify_cooldown_until'] = time() + 60;
             flash('success', 'Registration details updated! We have sent a 6-digit OTP code to your email.');
             redirect('/verify-email');
@@ -254,10 +254,16 @@ class AuthController {
         $ver = User::createVerification($userId);
 
         // Send via Email
-        Mailer::sendVerificationOtp($email, $fullName, $ver['otp'], $ver['token']);
+        try {
+            Mailer::sendVerificationOtp($email, $fullName, $ver['otp'], $ver['token']);
+        } catch (\Throwable $e) {
+            error_log("Verification mail error: " . $e->getMessage());
+        }
 
         // Pluggable SMS Architecture: ready for external SMS provider via config
-        \App\Helpers\SmsHelper::sendOtp($cleanMobile, $ver['otp'], 'verification');
+        try {
+            \App\Helpers\SmsHelper::sendOtp($cleanMobile, $ver['otp'], 'verification');
+        } catch (\Throwable $e) {}
 
         // Log user into session in unverified state (account is locked until verified)
         $user = User::findById($userId);

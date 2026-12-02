@@ -150,6 +150,7 @@ Router::post('/dashboard/onboarding/submit', [CandidateController::class, 'submi
 
 // Backward compatibility & convenience profile routes
 Router::get('/onboarding', [CandidateController::class, 'onboarding'], ['auth']);
+Router::get('/candidate/onboarding', [CandidateController::class, 'onboarding'], ['auth']);
 Router::get('/profile', [CandidateController::class, 'onboarding'], ['auth']);
 Router::get('/dashboard/profile', [CandidateController::class, 'onboarding'], ['auth']);
 Router::post('/dashboard/profile/save', [CandidateController::class, 'saveSection'], ['auth', 'csrf']);
