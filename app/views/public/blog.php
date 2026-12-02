@@ -48,7 +48,8 @@ $searchQuery = $_GET['q'] ?? '';
                 <?php foreach ($posts as $post): ?>
                     <article class="blog-item">
                         <div class="blog-item-thumb">
-                            <img src="<?= asset('/assets/img/gallery/topic' . (($post['id'] % 3) + 1) . '.png') ?>" alt="<?= e($post['title']) ?>" width="400" height="250" loading="lazy">
+                            <?php $thumb = !empty($post['cover_image']) ? $post['cover_image'] : '/assets/img/gallery/topic' . (($post['id'] % 3) + 1) . '.png'; ?>
+                            <img src="<?= asset($thumb) ?>" alt="<?= e($post['title']) ?>" width="400" height="250" loading="lazy">
                         </div>
                         <div class="blog-item-date">
                             <?= date('M d, Y', strtotime($post['published_at'] ?? 'now')) ?> &bull; <?= (int)($post['reading_time_minutes'] ?? 4) ?> min read

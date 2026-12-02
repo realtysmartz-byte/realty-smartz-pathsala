@@ -29,10 +29,18 @@ $postUrl = url('/blog/' . $post['slug']);
 
         <!-- Featured Image if available -->
         <div class="overflow-hidden mb-4 border" style="border-radius: var(--r-lg) !important; border-color: var(--line) !important;">
-            <img src="<?= asset('/assets/img/gallery/topic' . (($post['id'] % 3) + 1) . '.png') ?>" alt="<?= e($post['title']) ?>" class="w-100" style="aspect-ratio: 16/9; object-fit: cover;" loading="lazy">
+            <?php $coverImg = !empty($post['cover_image']) ? $post['cover_image'] : '/assets/img/gallery/topic' . (($post['id'] % 3) + 1) . '.png'; ?>
+            <img src="<?= asset($coverImg) ?>" alt="<?= e($post['title']) ?>" class="w-100" style="aspect-ratio: 16/9; object-fit: cover;" loading="lazy">
         </div>
 
         <!-- Article Content -->
+        <style>
+            .article-body h2 { font-size: 1.4rem; font-weight: 700; color: var(--brand); margin: 28px 0 12px; }
+            .article-body h3 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 20px 0 8px; }
+            .article-body p { margin-bottom: 16px; color: var(--text); }
+            .article-body ul { padding-left: 20px; margin-bottom: 18px; }
+            .article-body li { margin-bottom: 8px; }
+        </style>
         <div class="article-body mb-5" style="font-size: 16px; line-height: 1.8; color: var(--text);">
             <?= $post['content'] ?>
         </div>
