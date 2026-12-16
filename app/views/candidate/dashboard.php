@@ -12,7 +12,8 @@ $attempt = $candidate['test_attempt'] ?? null;
 // States: 'completed', 'current', 'pending'
 $isEmailVerified = !empty($candidate['email_verified_at']);
 $isOnboardingSubmitted = !empty($profile['declaration_accepted']) || !empty($profile['is_locked']) || (int)($profile['completion_percentage'] ?? 0) >= 100 || in_array($status, ['documents_submitted', 'profile_completed', 'test_pending', 'test_completed'], true);
-$isTestCompleted = !empty($attempt) && in_array($attempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true);
+$hasReattempt = !empty($attempt['allow_reattempt']);
+$isTestCompleted = !empty($attempt) && in_array($attempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true) && !$hasReattempt;
 
 // Step 1: Registered
 $step1State = 'completed';
@@ -97,12 +98,12 @@ $panLast4 = $profile['pan_last4'] ?? '5678';
     <div class="p-4 mb-4 border d-flex justify-content-between align-items-center flex-wrap gap-3" style="background:#EBF5F1; border-color:#C4E2D5 !important; border-radius:var(--r-lg);">
         <div>
             <div class="fw-bold" style="color:#1F5C4A; font-size:15px; margin-bottom:4px;">
-                <i class="fas fa-clipboard-check"></i> Onboarding Submitted &bull; Next Step: Aptitude Test
+                <i class="fas fa-clipboard-check"></i> <?= $hasReattempt ? 'Second Chance Granted &bull; Retake Aptitude Test' : 'Onboarding Submitted &bull; Next Step: Aptitude Test' ?>
             </div>
-            <div class="small" style="color:#26332D;">Your profile has been submitted for review. Please complete your 15-question aptitude test.</div>
+            <div class="small" style="color:#26332D;"><?= $hasReattempt ? 'Administrator has unlocked a fresh attempt for you. Click below to start your assessment.' : 'Your profile has been submitted for review. Please complete your 15-question aptitude test.' ?></div>
         </div>
         <a href="<?= url('/dashboard/test') ?>" class="btn btn-primary" style="padding:10px 24px; border-radius:var(--r-full); font-weight:600;">
-            Take Aptitude Test Now &rarr;
+            <?= $hasReattempt ? 'Retake Aptitude Test' : 'Take Aptitude Test Now' ?> &rarr;
         </a>
     </div>
 <?php endif; ?>

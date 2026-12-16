@@ -497,8 +497,8 @@ class AuthController {
                 return;
             }
 
-            // 2. If onboarding submitted AND aptitude pending -> redirect to /dashboard/test
-            $testDone = ($testAttempt && in_array($testAttempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true)) || in_array($status, ['test_completed', 'under_review', 'approved'], true);
+            // 2. If onboarding submitted AND aptitude pending (or re-attempt granted) -> redirect to /dashboard/test
+            $testDone = ($testAttempt && in_array($testAttempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true) && empty($testAttempt['allow_reattempt'])) || in_array($status, ['test_completed', 'under_review', 'approved'], true);
 
             if (!$testDone) {
                 flash('info', "Your onboarding documents are submitted! Please complete your aptitude assessment.");

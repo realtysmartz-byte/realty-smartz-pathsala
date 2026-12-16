@@ -138,7 +138,7 @@ class AptitudeController {
         $stmtAttempt->execute([':uid' => $userId]);
         $attempt = $stmtAttempt->fetch();
 
-        if (!$attempt) {
+        if (!$attempt || !empty($attempt['allow_reattempt']) || ($attempt['status'] ?? '') === 'in_progress') {
             redirect('/dashboard/test');
             return;
         }
@@ -164,7 +164,7 @@ class AptitudeController {
         $stmtAttempt->execute([':uid' => $userId]);
         $attempt = $stmtAttempt->fetch();
 
-        if (!$attempt) {
+        if (!$attempt || !empty($attempt['allow_reattempt']) || ($attempt['status'] ?? '') === 'in_progress') {
             redirect('/dashboard/test');
             return;
         }
