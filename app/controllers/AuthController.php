@@ -755,23 +755,38 @@ class AuthController {
             return;
         }
 
-        $db = Database::getConnection();
-        $stmt = $db->prepare("SELECT * FROM `password_resets` WHERE `token` = :tok AND `expires_at` > NOW() LIMIT 1");
-        $stmt->execute([':tok' => $token]);
-        $reset = $stmt->fetch();
+        try {
+            $db = Database::getConnection();
+            $stmt = $db->prepare("SELECT * FROM `password_resets` WHERE `token` = :tok AND `expires_at` > NOW() LIMIT 1");
+            $stmt->execute([':tok' => $token]);
+            $reset = $stmt->fetch();
 
-        if (!$reset) {
-            flash('error', 'Password reset token has expired.');
+            if (!$reset) {
+                flash('error', 'Password reset token has expired.');
+                redirect('/forgot-password');
+                return;
+            }
+
+            $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 11]);
+            $db->prepare("UPDATE `users` SET 
+                `password_hash` = :hash,
+                `is_locked` = 0,
+                `locked_until` = NULL,
+                `failed_login_attempts` = 0,
+                `is_archived` = 0,
+                `archived_at` = NULL,
+                `archived_by` = NULL
+                WHERE `email` = :em")->execute([':hash' => $hash, ':em' => strtolower(trim($reset['email']))]);
+            $db->prepare("DELETE FROM `password_resets` WHERE `email` = :em")->execute([':em' => $reset['email']]);
+            RateLimitMiddleware::clearAllForEmail($reset['email']);
+
+            flash('success', 'Password reset successful! You may now sign in.');
+            redirect('/login');
+        } catch (\Throwable $e) {
+            error_log("Password reset exception: " . $e->getMessage());
+            flash('error', 'Unable to reset password right now. Please try again.');
             redirect('/forgot-password');
-            return;
         }
-
-        $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 11]);
-        $db->prepare("UPDATE `users` SET `password_hash` = :hash WHERE `email` = :em")->execute([':hash' => $hash, ':em' => $reset['email']]);
-        $db->prepare("DELETE FROM `password_resets` WHERE `email` = :em")->execute([':em' => $reset['email']]);
-
-        flash('success', 'Password reset successful! You may now sign in.');
-        redirect('/login');
     }
 
     /**

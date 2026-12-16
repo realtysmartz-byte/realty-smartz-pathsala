@@ -1826,8 +1826,7 @@ class AdminController {
             $stmt = $db->prepare("UPDATE `test_attempts` SET 
                 `score` = :score,
                 `percentage` = :pct,
-                `passed` = :passed,
-                `updated_at` = NOW()
+                `passed` = :passed
                 WHERE `id` = :aid AND `user_id` = :uid");
             $stmt->execute([
                 ':score' => $score,

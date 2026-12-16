@@ -211,6 +211,9 @@ function e(?string $value): string {
  * Generates absolute or relative URL
  */
 function url(string $path = ''): string {
+    if (preg_match('#^https?://#i', trim($path))) {
+        return trim($path);
+    }
     $envUrl = trim(config('BASE_URL', config('APP_URL', '')));
     $isHttps = (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') || 
                (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https') ||
