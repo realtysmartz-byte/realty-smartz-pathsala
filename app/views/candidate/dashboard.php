@@ -13,7 +13,7 @@ $attempt = $candidate['test_attempt'] ?? null;
 $isEmailVerified = !empty($candidate['email_verified_at']);
 $isOnboardingSubmitted = !empty($profile['declaration_accepted']) || !empty($profile['is_locked']) || (int)($profile['completion_percentage'] ?? 0) >= 100 || in_array($status, ['documents_submitted', 'profile_completed', 'test_pending', 'test_completed'], true);
 $hasReattempt = !empty($attempt['allow_reattempt']);
-$isTestCompleted = !empty($attempt) && in_array($attempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true) && !$hasReattempt;
+$isTestCompleted = !empty($attempt) && in_array($attempt['status'] ?? '', ['completed', 'timed_out', 'passed', 'failed', 'submitted'], true) && !$hasReattempt;
 
 // Step 1: Registered
 $step1State = 'completed';
@@ -331,7 +331,7 @@ $panLast4 = $profile['pan_last4'] ?? '5678';
 </div>
 
 <!-- Aptitude Assessment Result -->
-<?php if ($attempt && in_array($attempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true)): ?>
+<?php if ($attempt && in_array($attempt['status'] ?? '', ['completed', 'timed_out', 'passed', 'failed', 'submitted'], true)): ?>
     <div class="p-4 bg-white border mb-4" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
         <h2 class="h5 mb-3">Aptitude Assessment Result</h2>
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 bg-light border" style="border-radius: var(--r-md); border-color: var(--line) !important;">

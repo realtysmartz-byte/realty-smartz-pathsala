@@ -33,9 +33,9 @@ class AdminController {
                  OR p.declaration_accepted = 1
                  OR (SELECT COUNT(*) FROM documents d WHERE d.user_id = u.id AND d.is_archived = 0) >= 1)")->fetchColumn();
 
-        $testsCompleted = (int) $db->query("SELECT COUNT(*) FROM `test_attempts` WHERE `status` = 'completed'")->fetchColumn();
+        $testsCompleted = (int) $db->query("SELECT COUNT(*) FROM `test_attempts` WHERE `status` IN ('completed', 'timed_out')")->fetchColumn();
 
-        $avgScoreVal = $db->query("SELECT AVG(percentage) FROM `test_attempts` WHERE `status` = 'completed'")->fetchColumn();
+        $avgScoreVal = $db->query("SELECT AVG(percentage) FROM `test_attempts` WHERE `status` IN ('completed', 'timed_out')")->fetchColumn();
         $averageScore = ($testsCompleted > 0 && $avgScoreVal !== null && $avgScoreVal !== false)
             ? round((float)$avgScoreVal) . '%'
             : '-';
@@ -53,7 +53,7 @@ class AdminController {
             LEFT JOIN (
                 SELECT ta1.user_id, ta1.score, ta1.total_questions
                 FROM test_attempts ta1
-                INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status = 'completed' GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
+                INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status IN ('completed', 'timed_out') GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
             ) ta ON u.id = ta.user_id
             WHERE u.role = 'candidate' AND u.candidate_type = 'onboarding' AND u.is_archived = 0
             ORDER BY u.created_at DESC LIMIT 10");
@@ -66,7 +66,7 @@ class AdminController {
             FROM `test_attempts` ta
             JOIN `users` u ON ta.user_id = u.id
             LEFT JOIN `aptitude_sets` s ON ta.set_id = s.id
-            WHERE ta.status = 'completed'
+            WHERE ta.status IN ('completed', 'timed_out')
             ORDER BY ta.created_at DESC LIMIT 10");
         $recentTests = $stmtTests ? $stmtTests->fetchAll() : [];
 
@@ -154,7 +154,7 @@ class AdminController {
                      LEFT JOIN (
                          SELECT ta1.user_id, ta1.score
                          FROM test_attempts ta1
-                         INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status = 'completed' GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
+                         INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status IN ('completed', 'timed_out') GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
                      ) ta ON u.id = ta.user_id
                      WHERE {$whereClause}";
         $countStmt = $db->prepare($countSql);
@@ -179,7 +179,7 @@ class AdminController {
                 LEFT JOIN (
                     SELECT ta1.user_id, ta1.score, ta1.total_questions, ta1.percentage, ta1.passed
                     FROM test_attempts ta1
-                    INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status = 'completed' GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
+                    INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status IN ('completed', 'timed_out') GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
                 ) ta ON u.id = ta.user_id
                 WHERE {$whereClause}
                 ORDER BY {$orderBy}
@@ -1639,7 +1639,7 @@ class AdminController {
                      LEFT JOIN (
                          SELECT ta1.user_id, ta1.score
                          FROM test_attempts ta1
-                         INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status = 'completed' GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
+                         INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status IN ('completed', 'timed_out') GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
                      ) ta ON u.id = ta.user_id
                      WHERE {$whereClause}";
         $countStmt = $db->prepare($countSql);
@@ -1656,7 +1656,7 @@ class AdminController {
                            COALESCE(s.set_code, s.name, 'Set A') as set_name
                     FROM test_attempts ta1
                     LEFT JOIN aptitude_sets s ON ta1.set_id = s.id
-                    INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status = 'completed' GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
+                    INNER JOIN (SELECT user_id, MAX(id) as max_id FROM test_attempts WHERE status IN ('completed', 'timed_out') GROUP BY user_id) ta2 ON ta1.id = ta2.max_id
                 ) ta ON u.id = ta.user_id
                 WHERE {$whereClause}
                 ORDER BY u.created_at DESC
@@ -1673,7 +1673,7 @@ class AdminController {
 
         // Stat metrics
         $statTotal = (int) $db->query("SELECT COUNT(*) FROM `users` WHERE `role` = 'candidate' AND `candidate_type` = 'aptitude_only' AND `is_archived` = 0")->fetchColumn();
-        $statTaken = (int) $db->query("SELECT COUNT(DISTINCT u.id) FROM `users` u JOIN `test_attempts` ta ON u.id = ta.user_id WHERE u.role = 'candidate' AND u.candidate_type = 'aptitude_only' AND ta.status = 'completed' AND u.is_archived = 0")->fetchColumn();
+        $statTaken = (int) $db->query("SELECT COUNT(DISTINCT u.id) FROM `users` u JOIN `test_attempts` ta ON u.id = ta.user_id WHERE u.role = 'candidate' AND u.candidate_type = 'aptitude_only' AND ta.status IN ('completed', 'timed_out') AND u.is_archived = 0")->fetchColumn();
 
         $viewTitle = "Aptitude Candidates";
         $pageTitle = "Aptitude Test Candidates | Realty Smartz Pathshala";

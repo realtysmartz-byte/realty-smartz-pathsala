@@ -102,6 +102,28 @@ class AptitudeController {
         $userId = (int) auth()['id'];
         $attemptId = (int) ($_POST['attempt_id'] ?? 0);
 
+        $db = Database::getConnection();
+        if ($attemptId <= 0) {
+            $stmtLatest = $db->prepare("SELECT id FROM `test_attempts` WHERE `user_id` = :uid ORDER BY `id` DESC LIMIT 1");
+            $stmtLatest->execute([':uid' => $userId]);
+            $attemptId = (int) $stmtLatest->fetchColumn();
+        } else {
+            // Ensure attempt belongs to logged-in user
+            $stmtOwn = $db->prepare("SELECT id FROM `test_attempts` WHERE `id` = :aid AND `user_id` = :uid LIMIT 1");
+            $stmtOwn->execute([':aid' => $attemptId, ':uid' => $userId]);
+            if (!$stmtOwn->fetch()) {
+                $stmtLatest = $db->prepare("SELECT id FROM `test_attempts` WHERE `user_id` = :uid ORDER BY `id` DESC LIMIT 1");
+                $stmtLatest->execute([':uid' => $userId]);
+                $attemptId = (int) $stmtLatest->fetchColumn();
+            }
+        }
+
+        if ($attemptId <= 0) {
+            flash('error', 'No active aptitude attempt found.');
+            redirect('/dashboard/test');
+            return;
+        }
+
         $res = Test::finalizeTestAttempt($attemptId, 'completed');
 
         // Realtime Telegram alert to HR group for completed aptitude assessment

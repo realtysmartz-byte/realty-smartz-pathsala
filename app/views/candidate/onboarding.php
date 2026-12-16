@@ -37,7 +37,7 @@ if (!$isLocked) {
 // 4-Stage Pipeline Statuses
 $isEmailVerified = !empty($candidate['email_verified_at']);
 $isOnboardingSubmitted = !empty($profile['declaration_accepted']) || $isLocked || (int)($profile['completion_percentage'] ?? 0) >= 100 || in_array($status, ['documents_submitted', 'profile_completed', 'test_pending', 'test_completed'], true);
-$isTestCompleted = !empty($attempt) && in_array($attempt['status'] ?? '', ['completed', 'passed', 'failed', 'submitted'], true) && empty($attempt['allow_reattempt']);
+$isTestCompleted = !empty($attempt) && in_array($attempt['status'] ?? '', ['completed', 'timed_out', 'passed', 'failed', 'submitted'], true) && empty($attempt['allow_reattempt']);
 $isDecisionDone = !empty($candidate['status']) && in_array($candidate['status'], ['accepted', 'rejected', 'shortlisted', 'joined'], true);
 
 $step1State = 'completed';

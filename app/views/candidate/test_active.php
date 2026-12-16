@@ -773,8 +773,18 @@ $initialViolations = (int)($session['attempt']['tab_switch_count'] ?? 0);
         }
     });
 
+    let formSubmitted = false;
+    function submitAssessmentNow() {
+        if (formSubmitted) return;
+        formSubmitted = true;
+        isSubmitting = true;
+        try { localStorage.removeItem('rs_test_q_index_' + attemptId); } catch (e) {}
+        const form = document.getElementById('testSubmitForm');
+        if (form) form.submit();
+    }
+
     function handleViolation(type) {
-        if (isSubmitting) return;
+        if (isSubmitting || formSubmitted) return;
         violationCount++;
 
         fetch('<?= url("/dashboard/test/warning") ?>', {
@@ -796,10 +806,9 @@ $initialViolations = (int)($session['attempt']['tab_switch_count'] ?? 0);
             text.innerText = "Maximum tab switches reached. Test is being submitted.";
             btn.style.display = 'none';
             modal.classList.add('open');
-            isSubmitting = true;
             setTimeout(() => {
-                document.getElementById('testSubmitForm').submit();
-            }, 1200);
+                submitAssessmentNow();
+            }, 800);
         } else {
             text.innerText = `Leaving the test window is recorded. Warning ${violationCount} of 3.`;
             modal.classList.add('open');
@@ -819,8 +828,7 @@ $initialViolations = (int)($session['attempt']['tab_switch_count'] ?? 0);
             clearInterval(timerInterval);
             timerElem.innerText = "00:00";
             timerChip.className = 'timer-chip timer-danger';
-            isSubmitting = true;
-            document.getElementById('testSubmitForm').submit();
+            submitAssessmentNow();
             return;
         }
 

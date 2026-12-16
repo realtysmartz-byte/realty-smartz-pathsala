@@ -75,6 +75,11 @@ class Test {
         $startedAt = date('Y-m-d H:i:s');
         $expiresAt = date('Y-m-d H:i:s', time() + ($timeLimitMinutes * 60));
 
+        // Calculate next attempt_no for this candidate & test
+        $stmtNo = $db->prepare("SELECT COALESCE(MAX(`attempt_no`), 0) + 1 FROM `test_attempts` WHERE `user_id` = :uid AND `test_id` = :tid");
+        $stmtNo->execute([':uid' => $userId, ':tid' => $testId]);
+        $attemptNo = max(1, (int)$stmtNo->fetchColumn());
+
         // Select active set with least times_assigned
         $stmtSet = $db->query("SELECT id, set_code, name FROM `aptitude_sets` WHERE `is_active` = 1 ORDER BY `times_assigned` ASC, RAND() LIMIT 1");
         $chosenSet = $stmtSet->fetch();
@@ -107,13 +112,14 @@ class Test {
         }
 
         $stmtInsAttempt = $db->prepare("INSERT INTO `test_attempts`
-            (`test_id`, `set_id`, `user_id`, `started_at`, `deadline_at`, `expires_at`, `total_questions`, `status`, `created_at`)
-            VALUES (:tid, :sid, :uid, :start, :deadline, :exp, :total, 'in_progress', NOW())");
+            (`test_id`, `set_id`, `user_id`, `attempt_no`, `started_at`, `deadline_at`, `expires_at`, `total_questions`, `status`, `created_at`)
+            VALUES (:tid, :sid, :uid, :ano, :start, :deadline, :exp, :total, 'in_progress', NOW())");
 
         $stmtInsAttempt->execute([
             ':tid'      => $testId,
             ':sid'      => $setId,
             ':uid'      => $userId,
+            ':ano'      => $attemptNo,
             ':start'    => $startedAt,
             ':deadline' => $expiresAt,
             ':exp'      => $expiresAt,
@@ -174,7 +180,7 @@ class Test {
                 aa.is_marked_for_review
             FROM `attempt_answers` aa
             JOIN `questions` q ON aa.question_id = q.id
-            JOIN `test_categories` c ON q.category_id = c.id
+            LEFT JOIN `test_categories` c ON q.category_id = c.id
             WHERE aa.attempt_id = :aid
             ORDER BY aa.id ASC");
 
@@ -261,8 +267,22 @@ class Test {
         $stmtAttempt->execute([':id' => $attemptId]);
         $attempt = $stmtAttempt->fetch();
 
-        if (!$attempt || $attempt['status'] === 'completed') {
-            return ['success' => true, 'attempt' => $attempt];
+        if (!$attempt) {
+            return ['success' => false, 'passed' => false, 'error' => 'Test attempt not found.'];
+        }
+
+        if (in_array($attempt['status'], ['completed', 'timed_out'], true)) {
+            return [
+                'success' => true,
+                'score' => (float)$attempt['score'],
+                'percentage' => (float)$attempt['percentage'],
+                'passed' => (bool)$attempt['passed'],
+                'total_correct' => (int)$attempt['total_correct'],
+                'total_wrong' => (int)$attempt['total_wrong'],
+                'total_answered' => (int)$attempt['total_answered'],
+                'total_questions' => (int)$attempt['total_questions'],
+                'attempt' => $attempt
+            ];
         }
 
         // Fetch all answers with correct options
@@ -408,7 +428,7 @@ class Test {
                 SUM(aa.marks_awarded) as score_in_cat
             FROM `attempt_answers` aa
             JOIN `questions` q ON aa.question_id = q.id
-            JOIN `test_categories` c ON q.category_id = c.id
+            LEFT JOIN `test_categories` c ON q.category_id = c.id
             WHERE aa.attempt_id = :aid
             GROUP BY c.id, c.name
             ORDER BY c.id ASC");
