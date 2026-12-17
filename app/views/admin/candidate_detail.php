@@ -1396,9 +1396,14 @@ function formatFileSize(?int $bytes): string {
 
         <!-- Card 6: Documents (ALL uploaded documents in ONE list/grid) -->
         <div class="content-card">
-            <h2 class="content-card-title">
-                <span>Documents</span>
-                <span style="font-size: 13px; font-weight: 500; color: var(--muted);"><?= count($docs) ?> uploaded</span>
+            <h2 class="content-card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <span>Documents</span>
+                    <span style="font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 8px;"><?= count($docs) ?> uploaded</span>
+                </div>
+                <button type="button" class="btn-doc-view" style="background: var(--brand); color: #fff; border-color: var(--brand);" onclick="openUploadDocModal()">
+                    <span>+ Upload New Document</span>
+                </button>
             </h2>
 
             <?php if (empty($docs)): ?>
@@ -1444,6 +1449,12 @@ function formatFileSize(?int $bytes): string {
                                             aria-label="View preview of <?= e($docTypeTitle) ?>">
                                         <svg width="14" height="14" aria-hidden="true"><use href="#icon-eye"></use></svg>
                                         <span>View</span>
+                                    </button>
+                                    <button type="button" class="btn-doc-view"
+                                            onclick="openReplaceDocModal(<?= htmlspecialchars(json_encode($doc['document_type']), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($docTypeTitle), ENT_QUOTES, 'UTF-8') ?>)"
+                                            aria-label="Replace or edit <?= e($docTypeTitle) ?>">
+                                        <svg width="14" height="14" aria-hidden="true"><use href="#icon-edit"></use></svg>
+                                        <span>Edit / Replace</span>
                                     </button>
                                     <a href="<?= url('/document/download/' . $doc['id']) ?>" class="btn-doc-download" aria-label="Download <?= e($docTypeTitle) ?>">
                                         <svg width="14" height="14" aria-hidden="true"><use href="#icon-download"></use></svg>
@@ -2256,7 +2267,105 @@ function closeEditScoreModal() {
     var m = document.getElementById('editTestScoreModal');
     if (m) m.style.display = 'none';
 }
+
+function openUploadDocModal() {
+    var m = document.getElementById('adminDocModal');
+    document.getElementById('adminDocModalTitle').textContent = 'Upload New Document';
+    document.getElementById('adminDocReplaceNote').style.display = 'none';
+    document.getElementById('adminDocTypeSelectWrap').style.display = 'block';
+    document.getElementById('adminDocTypeSelect').value = 'aadhaar_front';
+    document.getElementById('adminDocTypeSelect').disabled = false;
+    document.getElementById('adminDocTypeHidden').disabled = true;
+    document.getElementById('adminDocTypeHidden').value = '';
+    toggleCustomDocType();
+    document.getElementById('adminDocFileInput').value = '';
+    if (m) m.style.display = 'flex';
+}
+
+function openReplaceDocModal(docType, docTitle) {
+    var m = document.getElementById('adminDocModal');
+    document.getElementById('adminDocModalTitle').textContent = 'Edit / Replace: ' + docTitle;
+    document.getElementById('adminDocReplaceNote').textContent = 'Uploading a new file will replace the current "' + docTitle + '" and archive the older version in Previous versions.';
+    document.getElementById('adminDocReplaceNote').style.display = 'block';
+    document.getElementById('adminDocTypeSelectWrap').style.display = 'none';
+    document.getElementById('adminDocCustomWrap').style.display = 'none';
+    document.getElementById('adminDocTypeSelect').disabled = true;
+    document.getElementById('adminDocTypeHidden').disabled = false;
+    document.getElementById('adminDocTypeHidden').value = docType;
+    document.getElementById('adminDocFileInput').value = '';
+    if (m) m.style.display = 'flex';
+}
+
+function closeAdminDocModal() {
+    var m = document.getElementById('adminDocModal');
+    if (m) m.style.display = 'none';
+}
+
+function toggleCustomDocType() {
+    var sel = document.getElementById('adminDocTypeSelect');
+    var wrap = document.getElementById('adminDocCustomWrap');
+    var customInp = document.getElementById('adminDocCustomInput');
+    if (sel && sel.value === 'other') {
+        wrap.style.display = 'block';
+        customInp.required = true;
+    } else {
+        wrap.style.display = 'none';
+        customInp.required = false;
+        customInp.value = '';
+    }
+}
 </script>
+
+<!-- Admin Document Upload / Replace Modal -->
+<div class="modal-overlay" id="adminDocModal" role="dialog" aria-modal="true" style="display:none; align-items:center; justify-content:center;" onclick="if(event.target===this) closeAdminDocModal()">
+    <div class="modal-dialog" style="max-width: 480px; width: 92%; background: #fff; border-radius: var(--r-lg); box-shadow: 0 16px 40px rgba(0,0,0,0.15);">
+        <div class="modal-header">
+            <h2 class="modal-title" id="adminDocModalTitle">Upload Document</h2>
+            <button type="button" class="modal-close-btn" onclick="closeAdminDocModal()" aria-label="Close dialog">
+                <svg width="20" height="20" aria-hidden="true"><use href="#icon-x"></use></svg>
+            </button>
+        </div>
+        <form action="<?= url('/admin/candidates/' . $candidate['id'] . '/documents/upload') ?>" method="POST" enctype="multipart/form-data">
+            <?= csrf_field() ?>
+            <input type="hidden" name="document_type" id="adminDocTypeHidden" value="">
+            <div class="modal-body" style="padding: 24px;">
+                <div id="adminDocReplaceNote" style="display:none; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 13px; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px;"></div>
+
+                <div class="form-group" id="adminDocTypeSelectWrap" style="margin-bottom: 16px;">
+                    <label class="form-label" for="adminDocTypeSelect" style="display:block; margin-bottom:6px; font-weight:600;">Document Type *</label>
+                    <select name="document_type" id="adminDocTypeSelect" onchange="toggleCustomDocType()" class="form-input" style="width:100%; height:40px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-md);">
+                        <option value="profile_photo">Profile Photo</option>
+                        <option value="aadhaar_front">Aadhaar Front</option>
+                        <option value="aadhaar_back">Aadhaar Back</option>
+                        <option value="pan_card">PAN Card</option>
+                        <option value="last_study">Education / Last Study</option>
+                        <option value="resume">Resume / CV</option>
+                        <option value="offer_letter">Offer Letter</option>
+                        <option value="experience_letter">Experience Letter</option>
+                        <option value="relieving_letter">Relieving Letter</option>
+                        <option value="salary_slip">Salary Slip</option>
+                        <option value="bank_details">Bank Passbook / Cancelled Cheque</option>
+                        <option value="other">Other (Custom Document Name)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="adminDocCustomWrap" style="display:none; margin-bottom: 16px;">
+                    <label class="form-label" for="adminDocCustomInput" style="display:block; margin-bottom:6px; font-weight:600;">Custom Document Name *</label>
+                    <input type="text" name="custom_type" id="adminDocCustomInput" class="form-input" placeholder="e.g. Police Verification, Driving License" maxlength="50" style="width:100%; height:40px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-md);">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminDocFileInput" style="display:block; margin-bottom:6px; font-weight:600;">Select File (PDF, JPG, PNG, WEBP, DOC, DOCX &bull; Max 2MB) *</label>
+                    <input type="file" name="file" id="adminDocFileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" required style="width:100%; padding:10px; border:1px dashed var(--line); border-radius:var(--r-md); background:var(--bg); font-size:13px;">
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn-modal-cancel" onclick="closeAdminDocModal()">Cancel</button>
+                <button type="submit" class="btn-modal-save" style="background:var(--brand); color:#fff; border:none; padding:8px 18px; border-radius:var(--r-md); font-weight:600; cursor:pointer;">Upload Document</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <?php
 $content = ob_get_clean();

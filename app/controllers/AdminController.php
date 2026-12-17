@@ -1860,6 +1860,80 @@ class AdminController {
         redirect($_SERVER['HTTP_REFERER'] ?? '/admin/candidates/' . $id);
     }
 
+    /**
+     * Upload or Replace a Candidate Document from Admin Panel (POST /admin/candidates/{id}/documents/upload)
+     */
+    public function uploadCandidateDocument(int $id): void {
+        $adminId = (int) (auth()['id'] ?? 1);
+        $user = User::findById($id);
+        if (!$user) {
+            if ($this->isAjax()) {
+                response_json(['success' => false, 'error' => 'Candidate not found.'], 404);
+                return;
+            }
+            flash('error', 'Candidate not found.');
+            redirect('/admin/candidates');
+            return;
+        }
+
+        $docType = trim((string)($_POST['document_type'] ?? ''));
+        if ($docType === 'other' && !empty($_POST['custom_type'])) {
+            $custom = strtolower(trim((string)$_POST['custom_type']));
+            $custom = preg_replace('/[^a-z0-9]+/', '_', $custom);
+            $custom = trim($custom, '_');
+            if ($custom !== '') {
+                $docType = $custom;
+            }
+        } else {
+            $docType = preg_replace('/[^a-z0-9_]/', '', strtolower($docType));
+        }
+
+        if (empty($_FILES['file']) || $docType === '') {
+            $msg = 'Please select a document type and file to upload.';
+            if ($this->isAjax()) {
+                response_json(['success' => false, 'error' => $msg], 422);
+                return;
+            }
+            flash('error', $msg);
+            redirect('/admin/candidates/' . $id);
+            return;
+        }
+
+        try {
+            $doc = \App\Helpers\Uploader::process($_FILES['file'], $id, $docType);
+
+            if ($docType === 'profile_photo') {
+                $db = Database::getConnection();
+                $db->prepare("UPDATE `profiles` SET `photo_path` = :path WHERE `user_id` = :uid")
+                   ->execute([':path' => $doc['file_path'], ':uid' => $id]);
+            }
+
+            AuditLog::log('admin_document_uploaded', 'documents', (int)$doc['id'], null, [
+                'candidate_id' => $id,
+                'type' => $docType,
+                'version' => $doc['version'] ?? 1
+            ], $adminId);
+
+            $docLabel = ucwords(str_replace('_', ' ', $docType));
+            $msg = "{$docLabel} uploaded successfully (v" . (int)($doc['version'] ?? 1) . ").";
+
+            if ($this->isAjax()) {
+                response_json(['success' => true, 'message' => $msg, 'document' => $doc]);
+                return;
+            }
+            flash('success', $msg);
+        } catch (\Throwable $e) {
+            $errMsg = $e->getMessage() ?: 'Failed to upload document.';
+            if ($this->isAjax()) {
+                response_json(['success' => false, 'error' => $errMsg], 422);
+                return;
+            }
+            flash('error', $errMsg);
+        }
+
+        redirect('/admin/candidates/' . $id);
+    }
+
     private function isAjax(): bool {
         return (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') ||
                (!empty($_SERVER['CONTENT_TYPE']) && str_contains($_SERVER['CONTENT_TYPE'], 'application/json')) ||
