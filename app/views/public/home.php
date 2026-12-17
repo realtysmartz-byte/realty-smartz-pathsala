@@ -133,16 +133,16 @@ ob_start();
                 <div class="editorial-num">01</div>
                 <h3 class="editorial-title">Real Estate Expertise</h3>
                 <p class="editorial-desc">
-                    Delivering top-tier property solutions with trusted market insights and proven strategies.
+                    Delivering top-tier property solutions with trusted market insights, micro-market price benchmarking, and proven advisory strategies across Gurugram &amp; Delhi NCR.
                 </p>
             </div>
 
             <!-- Service 2 -->
             <div class="editorial-item">
                 <div class="editorial-num">02</div>
-                <h3 class="editorial-title">Project Training</h3>
+                <h3 class="editorial-title">Live Project Training</h3>
                 <p class="editorial-desc">
-                    Empowering employees through expert-led training on the latest real estate developments.
+                    Empowering advisors through hands-on site walkthroughs, scale-model briefings, and developer sales training across 45+ active luxury and commercial developments.
                 </p>
             </div>
 
@@ -151,8 +151,89 @@ ob_start();
                 <div class="editorial-num">03</div>
                 <h3 class="editorial-title">Employee Achievements</h3>
                 <p class="editorial-desc">
-                    Celebrating our team's milestones, growth, and outstanding contributions every step.
+                    Celebrating our team's closing milestones, leadership promotions, and uncapped incentive earnings with transparent recognition every step of the way.
                 </p>
+            </div>
+
+            <!-- Service 4 -->
+            <div class="editorial-item">
+                <div class="editorial-num">04</div>
+                <h3 class="editorial-title">RERA &amp; Legal Mastery</h3>
+                <p class="editorial-desc">
+                    Build unshakable client trust by mastering HRERA compliance, carpet vs. super area calculations, circle rates, Builder-Buyer Agreements (BBA), and bank loan documentation.
+                </p>
+            </div>
+
+            <!-- Service 5 -->
+            <div class="editorial-item">
+                <div class="editorial-num">05</div>
+                <h3 class="editorial-title">Luxury Pitching &amp; CRM</h3>
+                <p class="editorial-desc">
+                    Learn consultative discovery calls, HNI objection handling, structured payment-plan comparisons, and disciplined CRM follow-ups that turn site visits into bookings.
+                </p>
+            </div>
+
+            <!-- Service 6 -->
+            <div class="editorial-item">
+                <div class="editorial-num">06</div>
+                <h3 class="editorial-title">International (UAE) Desk</h3>
+                <p class="editorial-desc">
+                    Expand into global advisory with curated Dubai waterfront mandates (Sobha, Emaar, Danube, DAMAC), Golden Visa eligibility norms, and high-yield NRI investment structuring.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3B. WHY PATHSHALA & DEVELOPER ECOSYSTEM -->
+<section class="section-pad border-top" style="border-color: var(--line) !important; background: var(--surface);">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-5">
+                <span class="eyebrow">The Pathshala Advantage</span>
+                <h2>Built for High-Growth Real Estate Careers</h2>
+                <hr class="gold-rule">
+                <p class="text-muted mb-4">
+                    Whether you are a fresh graduate or an experienced sales professional, Realty Smartz Pathshala gives you direct access to India's most lucrative luxury property corridors and Grade-A developer mandates.
+                </p>
+                <a href="<?= url('/about') ?>" class="btn btn-secondary">Explore Our Training Model</a>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="p-4 h-100 border bg-white" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                            <div class="fw-bold mb-2" style="color: var(--brand); font-size: 15px;">Direct Developer Mandates</div>
+                            <p class="small text-muted mb-0">Work directly on flagship residential and commercial launches across Golf Course Extension Road, Dwarka Expressway, SPR, and New Gurugram.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 h-100 border bg-white" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                            <div class="fw-bold mb-2" style="color: var(--brand); font-size: 15px;">90-Day Field Mentorship</div>
+                            <p class="small text-muted mb-0">Shadow senior closers during live client site visits, negotiation tables, and allotment formalities before leading your own deals.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 h-100 border bg-white" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                            <div class="fw-bold mb-2" style="color: var(--brand); font-size: 15px;">Uncapped Earning Potential</div>
+                            <p class="small text-muted mb-0">Structured base compensation paired with transparent closing incentives on multi-crore luxury and international transactions.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 h-100 border bg-white" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                            <div class="fw-bold mb-2" style="color: var(--brand); font-size: 15px;">Fast-Track Digital Onboarding</div>
+                            <p class="small text-muted mb-0">Complete KYC, aptitude assessment, and HRMS activation online with dedicated HR support at every step.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-top" style="border-color: var(--line) !important;">
+            <div class="small fw-bold text-uppercase mb-3" style="letter-spacing: 0.08em; color: var(--muted);">Key Developer Inventory Covered</div>
+            <div class="d-flex flex-wrap gap-2">
+                <?php foreach (['DLF India', 'Godrej Properties', 'M3M India', 'Smartworld', 'Adani Realty', 'Signature Global', 'Sobha Realty', 'Emaar', 'BPTP', 'Eldeco', 'Trehan', 'Danube Dubai'] as $dev): ?>
+                    <span class="px-3 py-2 border bg-white small fw-semibold" style="border-radius: 999px; border-color: var(--line) !important; color: var(--text);"><?= e($dev) ?></span>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
@@ -214,7 +295,7 @@ ob_start();
 
         <div class="projects-grid" data-reveal>
             <?php
-            $featuredHome = !empty($projects) ? array_slice($projects, 0, 6) : [];
+            $featuredHome = !empty($projects) ? array_slice($projects, 0, 9) : [];
             if (!empty($featuredHome)):
                 foreach ($featuredHome as $proj):
             ?>
@@ -248,41 +329,102 @@ ob_start();
         </div>
 
         <div class="blog-grid" data-reveal>
-            <!-- Article 1 -->
-            <a href="<?= url('/blog/why-real-estate-sales-is-indias-highest-earning-career') ?>" class="blog-item">
-                <div class="blog-item-thumb">
-                    <img src="<?= asset('/assets/img/gallery/topic1.png') ?>" alt="Real Estate Sales Career" width="400" height="250" loading="lazy">
-                </div>
-                <div class="blog-item-date">October 2026</div>
-                <div class="blog-item-title">
-                    Why Real Estate Sales is India's Highest Earning Career in 2026
-                </div>
-                <p class="small text-muted mb-0">Market absorption and multi-crore transactions in Gurgaon.</p>
-            </a>
+            <?php
+            $homePosts = !empty($latestBlogs['data']) ? array_slice($latestBlogs['data'], 0, 3) : [];
+            if (!empty($homePosts)):
+                foreach ($homePosts as $post):
+                    $thumb = !empty($post['cover_image']) ? $post['cover_image'] : '/assets/img/gallery/topic' . (($post['id'] % 3) + 1) . '.png';
+            ?>
+                <a href="<?= url('/blog/' . $post['slug']) ?>" class="blog-item">
+                    <div class="blog-item-thumb">
+                        <img src="<?= asset($thumb) ?>" alt="<?= e($post['title']) ?>" width="400" height="250" loading="lazy">
+                    </div>
+                    <div class="blog-item-date">
+                        <?= date('M d, Y', strtotime($post['published_at'] ?? 'now')) ?> &bull; <?= (int)($post['reading_time_minutes'] ?? 5) ?> min read
+                    </div>
+                    <div class="blog-item-title">
+                        <?= e($post['title']) ?>
+                    </div>
+                    <p class="small text-muted mb-0"><?= e($post['excerpt'] ?? '') ?></p>
+                </a>
+            <?php
+                endforeach;
+            endif;
+            ?>
+        </div>
+    </div>
+</section>
 
-            <!-- Article 2 -->
-            <a href="<?= url('/blog/5-core-closing-skills-every-luxury-property-consultant-needs') ?>" class="blog-item">
-                <div class="blog-item-thumb">
-                    <img src="<?= asset('/assets/img/gallery/topic2.png') ?>" alt="Luxury Property Closing Skills" width="400" height="250" loading="lazy">
+<!-- 6B. ADVISOR SUCCESS STORIES -->
+<section class="section-pad border-top" style="border-color: var(--line) !important; background: var(--surface);">
+    <div class="container">
+        <div class="mb-4">
+            <span class="eyebrow">Success Stories</span>
+            <h2>From Onboarding to Top Closers</h2>
+            <hr class="gold-rule">
+        </div>
+        <div class="row g-4" data-reveal>
+            <div class="col-md-4">
+                <div class="p-4 h-100 border bg-white d-flex flex-column justify-content-between" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                    <p class="small text-muted mb-4" style="line-height: 1.7;">"Within 60 days of completing the Pathshala onboarding and live site training on Dwarka Expressway, I closed my first 4BHK luxury residence deal."</p>
+                    <div>
+                        <div class="fw-bold small" style="color: var(--text);">Rohan Malhotra</div>
+                        <div class="text-muted" style="font-size: 12px;">Senior Property Advisor &bull; Gurugram</div>
+                    </div>
                 </div>
-                <div class="blog-item-date">October 2026</div>
-                <div class="blog-item-title">
-                    5 Core Closing Skills Every Luxury Property Consultant Needs
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 h-100 border bg-white d-flex flex-column justify-content-between" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                    <p class="small text-muted mb-4" style="line-height: 1.7;">"The RERA documentation, carpet-area breakdown, and payment-plan workshops gave me complete confidence in front of HNI investors."</p>
+                    <div>
+                        <div class="fw-bold small" style="color: var(--text);">Ananya Verma</div>
+                        <div class="text-muted" style="font-size: 12px;">Portfolio Specialist &bull; Golf Course Ext.</div>
+                    </div>
                 </div>
-                <p class="small text-muted mb-0">Consultative listening, micro-market pricing, and urgency creation.</p>
-            </a>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 h-100 border bg-white d-flex flex-column justify-content-between" style="border-radius: var(--r-lg); border-color: var(--line) !important;">
+                    <p class="small text-muted mb-4" style="line-height: 1.7;">"Starting as a fresher, the structured 5-step onboarding and senior closer shadowing helped me build a consistent monthly pipeline."</p>
+                    <div>
+                        <div class="fw-bold small" style="color: var(--text);">Karanvir Singh</div>
+                        <div class="text-muted" style="font-size: 12px;">Sales Manager &bull; New Gurugram</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-            <!-- Article 3 -->
-            <a href="<?= url('/blog/understanding-circle-rates-rera-carpet-area-calculations') ?>" class="blog-item">
-                <div class="blog-item-thumb">
-                    <img src="<?= asset('/assets/img/gallery/topic3.png') ?>" alt="RERA and Carpet Area" width="400" height="250" loading="lazy">
+<!-- 6C. FREQUENTLY ASKED QUESTIONS -->
+<section class="section-pad border-top" style="border-color: var(--line) !important;">
+    <div class="container" style="max-width: 900px;">
+        <div class="mb-4">
+            <span class="eyebrow">Candidate Guide</span>
+            <h2>Frequently Asked Questions</h2>
+            <hr class="gold-rule">
+        </div>
+        <?php
+        $displayFaqs = !empty($faqs) ? $faqs : [
+            ['id' => 1, 'question' => 'Who can apply for Realty Smartz Pathshala onboarding?', 'answer' => 'Both fresh graduates and experienced sales professionals looking to build a high-income career in luxury real estate across Gurugram, Delhi NCR, and Dubai can apply.'],
+            ['id' => 2, 'question' => 'What happens after I submit my onboarding documents?', 'answer' => 'Once your KYC profile and documents are uploaded, you unlock the 15-question Real Estate Aptitude Assessment. After completion, our HR team reviews your profile and schedules your induction.'],
+            ['id' => 3, 'question' => 'Is practical site training provided?', 'answer' => 'Yes. Every selected advisor receives structured project training, developer briefings, and guided site walkthroughs across our 45+ partner developments.']
+        ];
+        ?>
+        <div class="accordion" id="homeFaqAccordion">
+            <?php foreach ($displayFaqs as $idx => $faq): ?>
+                <div class="accordion-item mb-3 border overflow-hidden" style="border-radius: var(--r-md) !important; border-color: var(--line) !important; background: #fff;">
+                    <h3 class="accordion-header" id="faqHeading<?= $idx ?>">
+                        <button class="accordion-button <?= $idx === 0 ? '' : 'collapsed' ?> fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse<?= $idx ?>" aria-expanded="<?= $idx === 0 ? 'true' : 'false' ?>" aria-controls="faqCollapse<?= $idx ?>" style="font-size: 15px; color: var(--text); background: #fff; box-shadow: none;">
+                            <?= e($faq['question']) ?>
+                        </button>
+                    </h3>
+                    <div id="faqCollapse<?= $idx ?>" class="accordion-collapse collapse <?= $idx === 0 ? 'show' : '' ?>" aria-labelledby="faqHeading<?= $idx ?>" data-bs-parent="#homeFaqAccordion">
+                        <div class="accordion-body small text-muted pt-0" style="line-height: 1.7;">
+                            <?= e($faq['answer']) ?>
+                        </div>
+                    </div>
                 </div>
-                <div class="blog-item-date">October 2026</div>
-                <div class="blog-item-title">
-                    Understanding Circle Rates, RERA, and Carpet Area Calculations
-                </div>
-                <p class="small text-muted mb-0">Protecting clients through property documentation mastery.</p>
-            </a>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
