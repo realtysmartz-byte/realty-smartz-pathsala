@@ -222,6 +222,8 @@ Router::post('/admin/interview-candidates/{id}/archive', [InterviewController::c
 Router::post('/admin/interview-candidates/{id}/restore', [InterviewController::class, 'restore'], ['admin', 'csrf']);
 Router::post('/admin/interview/toggle-accepting', [InterviewController::class, 'toggleAccepting'], ['admin', 'csrf']);
 Router::post('/admin/interview/settings', [InterviewController::class, 'saveSettings'], ['admin', 'csrf']);
+Router::post('/admin/interview/hr-names/add', [InterviewController::class, 'addHrName'], ['admin', 'csrf']);
+Router::post('/admin/interview/hr-names/delete', [InterviewController::class, 'deleteHrName'], ['admin', 'csrf']);
 
 // Aptitude Candidates Management
 Router::get('/admin/aptitude-candidates', [AdminController::class, 'aptitudeCandidates'], ['admin']);

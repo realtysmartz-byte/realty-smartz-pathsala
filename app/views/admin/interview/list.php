@@ -501,6 +501,10 @@ $viewTitle = "Interview Candidates";
         </a>
 
         <?php if (auth()['role'] !== 'reviewer'): ?>
+        <button type="button" class="btn-action-outline" onclick="openHrNamesModal()" aria-label="Manage HR names">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Manage HR Names</span>
+        </button>
         <button type="button" class="btn-action-primary" onclick="openAutomationModal()" aria-label="Open automation settings">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             <span>Automation</span>
@@ -545,7 +549,7 @@ $viewTitle = "Interview Candidates";
         <div class="filter-form-grid">
             <input type="text" name="search" class="filter-input" placeholder="Search name, mobile, email, post..." value="<?= e($filters['search']) ?>">
 
-            <select name="hr_name" class="filter-input">
+            <select name="hr_name" id="hrNameFilterSelect" class="filter-input">
                 <option value="">All HR Names</option>
                 <?php foreach ($hrNames as $hn): ?>
                     <option value="<?= e($hn) ?>" <?= ($filters['hr_name'] === $hn) ? 'selected' : '' ?>><?= e($hn) ?></option>
@@ -815,6 +819,40 @@ $viewTitle = "Interview Candidates";
                 <button type="submit" class="btn-action-primary">Save Settings</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Manage HR Names Modal -->
+<div class="modal-overlay" id="hrNamesModal" onclick="if(event.target===this) closeHrNamesModal()">
+    <div class="modal-dialog" style="max-width: 480px;">
+        <div class="modal-header">
+            <h3>Manage Interview HR Names</h3>
+            <button type="button" class="modal-close-btn" onclick="closeHrNamesModal()" aria-label="Close modal">&times;</button>
+        </div>
+
+        <p style="font-size: 13px; color: var(--muted); margin: 0 0 14px 0;">
+            Add or remove HR names shown in the public Interview Form dropdown and admin filters.
+        </p>
+
+        <form onsubmit="addHrNameSubmit(event)" style="display: flex; gap: 8px; margin-bottom: 14px;">
+            <input type="text" id="newHrNameInput" class="filter-input" placeholder="Enter HR full name..." maxlength="80" required style="flex: 1;">
+            <button type="submit" id="addHrNameBtn" class="btn-action-primary" style="height: 40px; white-space: nowrap;">+ Add HR</button>
+        </form>
+
+        <div id="hrNameFeedback" style="display: none; font-size: 12.5px; margin-bottom: 12px; padding: 8px 12px; border-radius: 8px;"></div>
+
+        <div id="hrNamesListContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
+            <?php foreach ($hrNames as $hn): ?>
+                <div class="hr-name-row" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);">
+                    <span style="font-size: 14px; font-weight: 500; color: var(--text);"><?= e($hn) ?></span>
+                    <button type="button" onclick="deleteHrNameItem(<?= htmlspecialchars(json_encode($hn), ENT_QUOTES, 'UTF-8') ?>)" class="btn-action-outline" style="height: 30px; padding: 0 10px; font-size: 12px; color: #C0392B; border-color: rgba(192,57,43,0.3);">Delete</button>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 18px;">
+            <button type="button" class="btn-action-outline" onclick="closeHrNamesModal()">Done</button>
+        </div>
     </div>
 </div>
 
@@ -1139,6 +1177,105 @@ async function detectTelegramChatId() {
 
 // Start polling on load
 startPolling();
+
+function openHrNamesModal() {
+    document.getElementById('hrNamesModal').classList.add('open');
+    setTimeout(() => document.getElementById('newHrNameInput')?.focus(), 100);
+}
+function closeHrNamesModal() {
+    document.getElementById('hrNamesModal').classList.remove('open');
+}
+
+function showHrFeedback(msg, isError) {
+    const fb = document.getElementById('hrNameFeedback');
+    fb.textContent = msg;
+    fb.style.display = 'block';
+    fb.style.background = isError ? '#FEE2E2' : '#DCFCE7';
+    fb.style.color = isError ? '#991B1B' : '#166534';
+}
+
+function renderHrNamesList(names) {
+    const container = document.getElementById('hrNamesListContainer');
+    container.innerHTML = '';
+    names.forEach(name => {
+        const row = document.createElement('div');
+        row.className = 'hr-name-row';
+        row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);';
+        const span = document.createElement('span');
+        span.style.cssText = 'font-size: 14px; font-weight: 500; color: var(--text);';
+        span.textContent = name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-action-outline';
+        btn.style.cssText = 'height: 30px; padding: 0 10px; font-size: 12px; color: #C0392B; border-color: rgba(192,57,43,0.3);';
+        btn.textContent = 'Delete';
+        btn.onclick = () => deleteHrNameItem(name);
+        row.appendChild(span);
+        row.appendChild(btn);
+        container.appendChild(row);
+    });
+
+    // Sync filter dropdown
+    const sel = document.getElementById('hrNameFilterSelect');
+    if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">All HR Names</option>';
+        names.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            if (name === prev) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+async function addHrNameSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('newHrNameInput');
+    const btn = document.getElementById('addHrNameBtn');
+    const name = input.value.trim();
+    if (!name) return;
+
+    btn.disabled = true;
+    try {
+        const fd = new FormData();
+        fd.append('hr_name', name);
+        fd.append('csrf_token', '<?= csrf_token() ?>');
+        const res = await fetch('<?= url('/admin/interview/hr-names/add') ?>', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (json.success) {
+            input.value = '';
+            renderHrNamesList(json.hr_names);
+            showHrFeedback('HR name added successfully!', false);
+        } else {
+            showHrFeedback(json.error || 'Could not add HR name.', true);
+        }
+    } catch (err) {
+        showHrFeedback('Network error while adding HR name.', true);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function deleteHrNameItem(name) {
+    if (!confirm('Remove "' + name + '" from the HR names list?')) return;
+    try {
+        const fd = new FormData();
+        fd.append('hr_name', name);
+        fd.append('csrf_token', '<?= csrf_token() ?>');
+        const res = await fetch('<?= url('/admin/interview/hr-names/delete') ?>', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (json.success) {
+            renderHrNamesList(json.hr_names);
+            showHrFeedback('HR name removed.', false);
+        } else {
+            showHrFeedback(json.error || 'Could not delete HR name.', true);
+        }
+    } catch (err) {
+        showHrFeedback('Network error while deleting HR name.', true);
+    }
+}
 </script>
 
 <?php

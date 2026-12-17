@@ -72,10 +72,8 @@ class InterviewController {
         }
         $idempotencyToken = $_SESSION['interview_idempotency'];
 
-        // Load HR Names
-        $hrConfigFile = APP_PATH . '/config/hr_names.php';
-        $hrNames = file_exists($hrConfigFile) ? require $hrConfigFile : [];
-        if (!is_array($hrNames)) $hrNames = [];
+        // Load dynamic HR Names (DB setting with hr_names.php fallback)
+        $hrNames = self::getHrNames();
 
         $csrfToken = csrf_token();
         $_SESSION['_csrf_token'] = $csrfToken;
@@ -144,10 +142,8 @@ class InterviewController {
             return;
         }
 
-        // Load HR Names for strict validation
-        $hrConfigFile = APP_PATH . '/config/hr_names.php';
-        $allowedHrNames = file_exists($hrConfigFile) ? require $hrConfigFile : [];
-        if (!is_array($allowedHrNames)) $allowedHrNames = [];
+        // Load dynamic HR Names for strict validation
+        $allowedHrNames = self::getHrNames();
 
         // STRICT SERVER-SIDE VALIDATION & SANITIZATION
         $errors = [];
@@ -482,9 +478,8 @@ class InterviewController {
         $result = InterviewApplication::list($filters, $page, $perPage);
         $counts = InterviewApplication::getCountsByDecision();
 
-        // Load HR names for filter dropdown
-        $hrConfigFile = APP_PATH . '/config/hr_names.php';
-        $hrNames = file_exists($hrConfigFile) ? require $hrConfigFile : [];
+        // Load dynamic HR names for filter dropdown & management modal
+        $hrNames = self::getHrNames();
 
         $pageTitle = "Interview Candidates | Realty Smartz Pathshala";
         $viewTitle = "Interview Candidates";
@@ -933,5 +928,86 @@ class InterviewController {
 
         flash('success', 'Interview & Telegram automation settings updated successfully.');
         redirect('/admin/interview-candidates?tab=settings');
+    }
+
+    /**
+     * Get dynamic HR names from settings table (falling back to app/config/hr_names.php)
+     */
+    public static function getHrNames(): array {
+        $raw = Setting::get('interview_hr_names', '');
+        if (!empty($raw)) {
+            $decoded = json_decode((string)$raw, true);
+            if (is_array($decoded)) {
+                return array_values(array_filter(array_map('trim', $decoded), fn($v) => $v !== ''));
+            }
+        }
+        $hrConfigFile = APP_PATH . '/config/hr_names.php';
+        $defaults = file_exists($hrConfigFile) ? require $hrConfigFile : [];
+        if (!is_array($defaults)) {
+            $defaults = [];
+        }
+        return array_values(array_filter(array_map('trim', $defaults), fn($v) => $v !== ''));
+    }
+
+    /**
+     * Add a new HR Name dynamically (POST /admin/interview/hr-names/add)
+     */
+    public function addHrName(): void {
+        $user = auth();
+        if (!$user || !in_array($user['role'] ?? '', ['super_admin', 'hr_manager'], true)) {
+            response_json(['success' => false, 'error' => 'Unauthorized'], 401);
+            return;
+        }
+
+        $name = trim((string)($_POST['hr_name'] ?? ''));
+        $name = preg_replace('/\s+/', ' ', $name);
+        if ($name === '' || mb_strlen($name) < 2 || mb_strlen($name) > 80) {
+            response_json(['success' => false, 'error' => 'Please enter a valid HR name (2-80 characters).'], 422);
+            return;
+        }
+
+        $list = self::getHrNames();
+        foreach ($list as $existing) {
+            if (strcasecmp($existing, $name) === 0) {
+                response_json(['success' => false, 'error' => 'This HR name already exists in the list.'], 422);
+                return;
+            }
+        }
+
+        $list[] = $name;
+        Setting::set('interview_hr_names', json_encode(array_values($list), JSON_UNESCAPED_UNICODE), 'interview');
+        AuditLog::log('add_interview_hr_name', 'settings', 0, null, ['hr_name' => $name], (int)$user['id']);
+
+        response_json(['success' => true, 'hr_names' => array_values($list)]);
+    }
+
+    /**
+     * Delete an HR Name dynamically (POST /admin/interview/hr-names/delete)
+     */
+    public function deleteHrName(): void {
+        $user = auth();
+        if (!$user || !in_array($user['role'] ?? '', ['super_admin', 'hr_manager'], true)) {
+            response_json(['success' => false, 'error' => 'Unauthorized'], 401);
+            return;
+        }
+
+        $name = trim((string)($_POST['hr_name'] ?? ''));
+        if ($name === '') {
+            response_json(['success' => false, 'error' => 'Invalid HR name.'], 422);
+            return;
+        }
+
+        $list = self::getHrNames();
+        $filtered = array_values(array_filter($list, fn($item) => strcasecmp($item, $name) !== 0));
+
+        if (count($filtered) === 0) {
+            response_json(['success' => false, 'error' => 'At least one HR name must remain in the list.'], 422);
+            return;
+        }
+
+        Setting::set('interview_hr_names', json_encode($filtered, JSON_UNESCAPED_UNICODE), 'interview');
+        AuditLog::log('delete_interview_hr_name', 'settings', 0, null, ['hr_name' => $name], (int)$user['id']);
+
+        response_json(['success' => true, 'hr_names' => $filtered]);
     }
 }
