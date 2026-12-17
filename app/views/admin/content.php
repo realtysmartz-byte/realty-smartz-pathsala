@@ -41,6 +41,9 @@ $pageTitle = "Site Content & CMS Manager | Admin Portal";
     <button type="button" id="enquiriesTabBtn" class="tab-btn" onclick="switchContentTab('enquiriesTab', this)" style="padding:8px 18px; border-radius:20px; font-size:13px; font-weight:600; background:var(--surface); border:1px solid var(--border); color:var(--muted); cursor:pointer;">
         <i class="fas fa-envelope-open-text"></i> Enquiries (<?= count($enquiries) ?>)
     </button>
+    <button type="button" id="hrNamesTabBtn" class="tab-btn" onclick="switchContentTab('hrNamesTab', this)" style="padding:8px 18px; border-radius:20px; font-size:13px; font-weight:600; background:var(--surface); border:1px solid var(--border); color:var(--muted); cursor:pointer;">
+        <i class="fas fa-user-tie"></i> HR Names
+    </button>
 </div>
 
 <!-- Tab 1: Brand Attributes & Key Statistics -->
@@ -721,6 +724,35 @@ $pageTitle = "Site Content & CMS Manager | Admin Portal";
     </div>
 </div>
 
+<!-- TAB: HR NAMES MANAGEMENT -->
+<?php $cmsHrNames = \App\Controllers\InterviewController::getHrNames(); ?>
+<div id="hrNamesTab" class="content-tab-pane" style="display:none;">
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; max-width:640px;">
+        <h3 style="font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:6px;">
+            <i class="fas fa-user-tie" style="color:var(--primary);"></i> Interview HR Names
+        </h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+            Add or delete HR names shown in the public Interview Application Form dropdown and admin filters.
+        </p>
+
+        <form onsubmit="cmsAddHrName(event)" style="display:flex; gap:10px; margin-bottom:14px;">
+            <input type="text" id="cmsNewHrInput" placeholder="Enter HR full name..." maxlength="80" required style="flex:1; padding:9px 12px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13.5px;">
+            <button type="submit" id="cmsAddHrBtn" style="background:var(--primary); color:#fff; border:none; border-radius:8px; padding:9px 18px; font-size:13.5px; font-weight:600; cursor:pointer; white-space:nowrap;">+ Add HR</button>
+        </form>
+
+        <div id="cmsHrFeedback" style="display:none; font-size:13px; padding:8px 12px; border-radius:8px; margin-bottom:12px;"></div>
+
+        <div id="cmsHrList" style="display:flex; flex-direction:column; gap:8px;">
+            <?php foreach ($cmsHrNames as $hn): ?>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--bg);">
+                    <span style="font-size:14px; font-weight:600; color:var(--text);"><?= e($hn) ?></span>
+                    <button type="button" onclick="cmsDeleteHrName(<?= htmlspecialchars(json_encode($hn), ENT_QUOTES, 'UTF-8') ?>)" style="background:transparent; border:1px solid rgba(192,57,43,0.35); color:#C0392B; border-radius:6px; padding:4px 12px; font-size:12.5px; font-weight:600; cursor:pointer;">Delete</button>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</div>
+
 <script>
 function switchContentTab(tabId, btn) {
     document.querySelectorAll('.content-tab-pane').forEach(el => el.style.display = 'none');
@@ -765,7 +797,9 @@ document.addEventListener('DOMContentLoaded', function() {
         'faqs': { pane: 'faqsTab', btn: 'faqsTabBtn' },
         'faqstab': { pane: 'faqsTab', btn: 'faqsTabBtn' },
         'enquiries': { pane: 'enquiriesTab', btn: 'enquiriesTabBtn' },
-        'enquiriestab': { pane: 'enquiriesTab', btn: 'enquiriesTabBtn' }
+        'enquiriestab': { pane: 'enquiriesTab', btn: 'enquiriesTabBtn' },
+        'hrnames': { pane: 'hrNamesTab', btn: 'hrNamesTabBtn' },
+        'hr': { pane: 'hrNamesTab', btn: 'hrNamesTabBtn' }
     };
 
     if (tabParam && tabMap[tabParam]) {
@@ -776,6 +810,80 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 });
+
+function cmsShowHrFeedback(msg, isError) {
+    const el = document.getElementById('cmsHrFeedback');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.style.background = isError ? '#FEE2E2' : '#DCFCE7';
+    el.style.color = isError ? '#991B1B' : '#166534';
+}
+
+function cmsRenderHrList(names) {
+    const list = document.getElementById('cmsHrList');
+    list.innerHTML = '';
+    names.forEach(name => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--bg);';
+        const span = document.createElement('span');
+        span.style.cssText = 'font-size:14px; font-weight:600; color:var(--text);';
+        span.textContent = name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Delete';
+        btn.style.cssText = 'background:transparent; border:1px solid rgba(192,57,43,0.35); color:#C0392B; border-radius:6px; padding:4px 12px; font-size:12.5px; font-weight:600; cursor:pointer;';
+        btn.onclick = () => cmsDeleteHrName(name);
+        row.appendChild(span);
+        row.appendChild(btn);
+        list.appendChild(row);
+    });
+}
+
+async function cmsAddHrName(e) {
+    e.preventDefault();
+    const input = document.getElementById('cmsNewHrInput');
+    const btn = document.getElementById('cmsAddHrBtn');
+    const name = input.value.trim();
+    if (!name) return;
+    btn.disabled = true;
+    try {
+        const fd = new FormData();
+        fd.append('hr_name', name);
+        fd.append('csrf_token', '<?= csrf_token() ?>');
+        const res = await fetch('<?= url('/admin/interview/hr-names/add') ?>', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (json.success) {
+            input.value = '';
+            cmsRenderHrList(json.hr_names);
+            cmsShowHrFeedback('HR name added successfully!', false);
+        } else {
+            cmsShowHrFeedback(json.error || 'Could not add HR name.', true);
+        }
+    } catch (err) {
+        cmsShowHrFeedback('Network error while adding HR name.', true);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function cmsDeleteHrName(name) {
+    if (!confirm('Remove "' + name + '" from the HR names list?')) return;
+    try {
+        const fd = new FormData();
+        fd.append('hr_name', name);
+        fd.append('csrf_token', '<?= csrf_token() ?>');
+        const res = await fetch('<?= url('/admin/interview/hr-names/delete') ?>', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (json.success) {
+            cmsRenderHrList(json.hr_names);
+            cmsShowHrFeedback('HR name removed.', false);
+        } else {
+            cmsShowHrFeedback(json.error || 'Could not delete HR name.', true);
+        }
+    } catch (err) {
+        cmsShowHrFeedback('Network error while deleting HR name.', true);
+    }
+}
 </script>
 
 <?php
